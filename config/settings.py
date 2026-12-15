@@ -164,6 +164,12 @@ PAYSTACK_MODE = os.environ.get('PAYSTACK_MODE', 'test')
 # Base URL of this site used to build the Paystack callback URL.
 SITE_BASE_URL = os.environ.get('SITE_BASE_URL', 'http://127.0.0.1:8000')
 
+# PayPal is used for the one-time registration payment.
+PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', '')
+PAYPAL_CLIENT_SECRET = os.environ.get('PAYPAL_CLIENT_SECRET', '')
+PAYPAL_MODE = os.environ.get('PAYPAL_MODE', 'sandbox')
+REGISTRATION_FEE_USD = os.environ.get('REGISTRATION_FEE_USD', '10.00')
+
 # ── Referral Settings ─────────────────────────────────────────────────
 REFERRAL_PERCENT = int(os.environ.get('REFERRAL_PERCENT', '10'))
 

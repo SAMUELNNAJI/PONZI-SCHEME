@@ -58,7 +58,7 @@
       </div>
 
       <div class="notice-box warning">
-        ⚠️ Minimum withdrawal is ₦{{ min_withdraw|floatformat:"0" }}. Withdrawals are processed within 24 hours. Double-check your account details before requesting.
+        ⚠️ Minimum withdrawal is ${{ min_withdraw|floatformat:"2" }}. Withdrawals are processed within 24 hours. Double-check your account details before requesting.
       </div>
 
       <div class="dash-card dep-card">
@@ -74,7 +74,7 @@
             <div class="dep-method selected" data-value="bank" onclick="pickWMethod(this)">
               <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M3 10l9-7 9 7"/><path d="M9 21v-6h6v6"/></svg>
               <div class="dep-method-name">Bank Transfer</div>
-              <div class="dep-method-sub">NGN · within 24 hrs</div>
+              <div class="dep-method-sub">USD · within 24 hrs</div>
             </div>
             <div class="dep-method" data-value="usdt" onclick="pickWMethod(this)">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 9h7"/><path d="M12 9v7.5"/></svg>
@@ -85,17 +85,17 @@
         </div>
 
         <div class="form-group">
-          <label for="wd-amount">Amount (₦) — min ₦{{ min_withdraw|floatformat:"0" }}</label>
+          <label for="wd-amount">Amount (USD) — min ${{ min_withdraw|floatformat:"2" }}</label>
           <div class="dep-amount-wrap">
-            <span class="dep-prefix">₦</span>
+            <span class="dep-prefix">$</span>
             <input class="form-input" type="number" id="wd-amount" name="amount" placeholder="e.g. {{ min_withdraw|floatformat:'0' }}" min="{{ min_withdraw }}" />
           </div>
           <div class="dep-chips">
-            <button type="button" class="dep-chip" onclick="setWAmount(this, 5000)">₦5,000</button>
-            <button type="button" class="dep-chip" onclick="setWAmount(this, 10000)">₦10,000</button>
-            <button type="button" class="dep-chip" onclick="setWAmount(this, 25000)">₦25,000</button>
-            <button type="button" class="dep-chip" onclick="setWAmount(this, 50000)">₦50,000</button>
-            <button type="button" class="dep-chip" onclick="setWAmount(this, 100000)">₦100,000</button>
+            <button type="button" class="dep-chip" onclick="setWAmount(this, 5)">$5</button>
+            <button type="button" class="dep-chip" onclick="setWAmount(this, 10)">$10</button>
+            <button type="button" class="dep-chip" onclick="setWAmount(this, 25)">$25</button>
+            <button type="button" class="dep-chip" onclick="setWAmount(this, 50)">$50</button>
+            <button type="button" class="dep-chip" onclick="setWAmount(this, 100)">$100</button>
           </div>
         </div>
 

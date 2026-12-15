@@ -101,7 +101,7 @@ class Deposit(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Deposit ₦{self.amount:,.0f} by {self.user.username} ({self.status})"
+        return f"Deposit ${self.amount:,.2f} by {self.user.username} ({self.status})"
 
 
 class Withdrawal(models.Model):
@@ -147,7 +147,7 @@ class Withdrawal(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"Withdrawal ₦{self.amount:,.0f} by {self.user.username} ({self.status})"
+        return f"Withdrawal ${self.amount:,.2f} by {self.user.username} ({self.status})"
 
 
 class Transaction(models.Model):
@@ -177,7 +177,7 @@ class Transaction(models.Model):
         ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.tx_type.title()} ₦{self.amount:,.0f} — {self.user.username}"
+        return f"{self.tx_type.title()} ${self.amount:,.2f} — {self.user.username}"
 
 
 class Notification(models.Model):

@@ -3,7 +3,6 @@ from django.views.generic import RedirectView
 
 from . import views
 
-app_name = 'adminpanel'
 
 urlpatterns = [
     path('', RedirectView.as_view(url='/adminpanel/users', permanent=False)),

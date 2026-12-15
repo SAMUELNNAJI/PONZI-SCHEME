@@ -57,7 +57,7 @@
               <div class="tx-date">{{ t.created_at|date:"M d, Y H:i" }}</div>
             </div>
             <div class="tx-right">
-              <div class="tx-amount">₦{{ t.amount|floatformat:"0"|intcomma }}</div>
+              <div class="tx-amount">${{ t.amount|floatformat:"2"|intcomma }}</div>
               <span class="tx-status {{ t.status }}">{{ t.status|capfirst }}</span>
             </div>
           </div>

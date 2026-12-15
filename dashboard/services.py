@@ -140,7 +140,7 @@ def can_request_withdrawal(user):
     """Return (ok: bool, reason: str|None). Enforces balance + once-per-day."""
     balance = get_wallet_balance(user)
     if balance < MIN_WITHDRAWAL:
-        return False, f'You need at least ₦{MIN_WITHDRAWAL:,} to withdraw.'
+        return False, f'You need at least ${MIN_WITHDRAWAL:,.2f} to withdraw.'
     today_min = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
     if Withdrawal.objects.filter(
         user=user, requested_at__gte=today_min, status='pending'
@@ -182,7 +182,7 @@ def mark_withdrawal_paid(withdrawal):
     send_email(
         withdrawal.user.email,
         'Withdrawal Request Paid',
-        f'Your withdrawal of ₦{withdrawal.amount:,.2f} has been processed and sent to '
+        f'Your withdrawal of ${withdrawal.amount:,.2f} has been processed and sent to '
         f'{withdrawal.account_name or "your"} account.',
     )
 
@@ -284,7 +284,7 @@ def initialize_paystack_transaction(email, amount, callback_url, reference):
     """Initialize a Paystack transaction.
 
     Returns ``(authorization_url, reference)`` on success, ``(None, None)``
-    on failure.  *amount* is in NGN — converted to kobo (×100) for the API.
+    on failure. Amounts are in USD cents.
     """
     if not settings.PAYSTACK_SECRET_KEY:
         logger.warning('[paystack] PAYSTACK_SECRET_KEY is not set — skipping init')
@@ -295,10 +295,10 @@ def initialize_paystack_transaction(email, amount, callback_url, reference):
             'https://api.paystack.co/transaction/initialize',
             json={
                 'email': email,
-                'amount': int(float(amount) * 100),   # NGN → kobo
+                'amount': int(float(amount) * 100),
                 'reference': reference,
                 'callback_url': callback_url,
-                'currency': 'NGN',
+                'currency': 'USD',
             },
             timeout=20,
         )

@@ -28,7 +28,7 @@ class Profile(models.Model):
     notif_roi = models.BooleanField(default=True, help_text='Daily ROI credit alerts.')
     notif_referral = models.BooleanField(default=True, help_text='Referral commission alerts.')
     # Display preferences
-    currency = models.CharField(max_length=10, default='NGN')
+    currency = models.CharField(max_length=10, default='USD')
     language = models.CharField(max_length=10, default='en')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -57,3 +57,22 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"Profile of {self.user.email or self.user.username}"
+
+
+class PendingRegistration(models.Model):
+    """Registration details held until the associated PayPal order is paid."""
+
+    STATUS = [('pending', 'Pending'), ('completed', 'Completed'), ('cancelled', 'Cancelled')]
+    paypal_order_id = models.CharField(max_length=64, unique=True)
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20, blank=True)
+    password_hash = models.CharField(max_length=128)
+    referral_code = models.CharField(max_length=20, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, choices=STATUS, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']

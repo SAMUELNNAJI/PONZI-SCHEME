@@ -13,9 +13,12 @@ class SiteSetting(models.Model):
         max_length=255, blank=True, default='',
         help_text='Platform BEP20 (BSC) USDT deposit address. Users send crypto here.',
     )
+    # Retained for compatibility with existing installations; all amounts are
+    # now stored and shown in USD, so this value is no longer used.
+    usd_rate = models.DecimalField(max_digits=12, decimal_places=2, default=1)
     usd_rate = models.DecimalField(
         max_digits=12, decimal_places=2, default=1600,
-        help_text='NGN per 1 USD. Used to convert displayed balances for users who choose USD currency.',
+        help_text='USD conversion rate (retired — all amounts are now displayed in USD directly).',
     )
 
     class Meta:

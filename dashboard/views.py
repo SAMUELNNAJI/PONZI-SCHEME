@@ -189,7 +189,7 @@ def deposit(request):
         plan_id = request.POST.get('plan')
 
         if amount < float(site.min_deposit):
-            error = f'Minimum deposit is ₦{site.min_deposit:,.0f}.'
+            error = f'Minimum deposit is ${site.min_deposit:,.2f}.'
         elif not plan_id:
             error = 'Please select a plan before proceeding.'
         elif method not in ('bank', 'usdt'):
@@ -213,7 +213,7 @@ def deposit(request):
                     )
                     log_action(
                         request.user,
-                        f'Submitted USDT BEP20 deposit of ₦{amount:,.0f} '
+                        f'Submitted USDT BEP20 deposit of ${amount:,.2f} '
                         f'(tx: {tx_hash[:20]}…)',
                     )
                     usdt_submitted = True
@@ -238,7 +238,7 @@ def deposit(request):
                     )
                     log_action(
                         request.user,
-                        f'Initiated Paystack deposit of ₦{amount:,.0f} ({paystack_ref})',
+                        f'Initiated Paystack deposit of ${amount:,.2f} ({paystack_ref})',
                     )
                     return redirect(auth_url)
                 else:
@@ -303,7 +303,7 @@ def paystack_callback(request):
             credit_wallet(dep)
             log_action(
                 dep.user,
-                f'Payment confirmed: ₦{dep.amount:,.0f} deposit '
+                f'Payment confirmed: ${dep.amount:,.2f} deposit '
                 f'({dep.get_method_display()})',
             )
 
@@ -377,7 +377,7 @@ def paystack_webhook(request):
                 credit_wallet(dep)
                 log_action(
                     dep.user,
-                    f'Paid and confirmed deposit of ₦{dep.amount:,.0f} '
+                    f'Paid and confirmed deposit of ${dep.amount:,.2f} '
                     f'({dep.get_method_display()}) via webhook',
                 )
 
@@ -412,11 +412,11 @@ def withdraw(request):
         method = request.POST.get('method', 'bank')
 
         if amount < float(site.min_withdraw):
-            error = f'Minimum withdrawal is ₦{site.min_withdraw:,.0f}.'
+            error = f'Minimum withdrawal is ${site.min_withdraw:,.2f}.'
         elif amount > float(available_balance):
             error = (
                 f'Insufficient balance. You can withdraw up to '
-                f'₦{available_balance:,.2f}.'
+                f'${available_balance:,.2f}.'
             )
         elif method not in ('bank', 'usdt'):
             error = 'Choose a valid payout method.'
@@ -443,7 +443,7 @@ def withdraw(request):
                 user=request.user, tx_type='withdrawal', amount=amount,
                 status='pending', withdrawal=wd,
             )
-            log_action(request.user, f'Requested a withdrawal of ₦{amount:,.0f}')
+            log_action(request.user, f'Requested a withdrawal of ${amount:,.2f}')
             return redirect('/withdraw.html?submitted=1')
 
     profile, _ = Profile.objects.get_or_create(user=request.user)
@@ -565,7 +565,7 @@ def settings_view(request):
             profile.notif_email    = request.POST.get('notif_email') == 'on'
             profile.notif_roi      = request.POST.get('notif_roi') == 'on'
             profile.notif_referral = request.POST.get('notif_referral') == 'on'
-            profile.currency       = request.POST.get('currency', 'NGN')
+            profile.currency       = 'USD'
             profile.language       = request.POST.get('language', 'en')
             profile.save(update_fields=['notif_email', 'notif_roi', 'notif_referral', 'currency', 'language'])
             prefs_success = True

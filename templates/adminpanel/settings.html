@@ -23,17 +23,17 @@
         <input class="form-input" id="id_support_email" name="support_email" value="{{ site.support_email }}" />
       </div>
       <div class="form-group">
-        <label for="id_min_deposit">Minimum deposit (₦)</label>
+        <label for="id_min_deposit">Minimum deposit ($)</label>
         <input class="form-input" id="id_min_deposit" name="min_deposit" type="number" step="0.01" min="0" value="{{ site.min_deposit }}" />
       </div>
       <div class="form-group">
-        <label for="id_min_withdraw">Minimum withdrawal (₦)</label>
+        <label for="id_min_withdraw">Minimum withdrawal ($)</label>
         <input class="form-input" id="id_min_withdraw" name="min_withdraw" type="number" step="0.01" min="0" value="{{ site.min_withdraw }}" />
       </div>
       <div class="form-group">
         <label for="id_usd_rate">
-          NGN → USD rate
-          <span style="font-size:11px;font-weight:400;color:var(--text-muted,#94a3b8);margin-left:6px;">₦ per $1 — used for users who choose USD display</span>
+          USD conversion rate
+          <span style="font-size:11px;font-weight:400;color:var(--text-muted,#94a3b8);margin-left:6px;">per $1 — display rate (retired, all amounts in USD)</span>
         </label>
         <input class="form-input" id="id_usd_rate" name="usd_rate" type="number" step="0.01" min="1" value="{{ site.usd_rate }}" />
       </div>

@@ -44,7 +44,7 @@
 
     <main class="dash-main">
       <h1 class="page-title">Deposit Funds</h1>
-      <p class="page-subtitle">Add money to your wallet via bank transfer or USDT TRC20.</p>
+      <p class="page-subtitle">Add USD to your wallet via card payment or USDT TRC20.</p>
 
       {% if usdt_submitted %}
       <div class="notice-box success">
@@ -69,8 +69,8 @@
           <div class="dep-method-grid">
             <div class="dep-method selected" data-value="bank" onclick="pickMethod(this)">
               <svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V10"/><path d="M19 21V10"/><path d="M3 10l9-7 9 7"/><path d="M9 21v-6h6v6"/></svg>
-              <div class="dep-method-name">Bank Transfer</div>
-              <div class="dep-method-sub">NGN · via Paystack</div>
+              <div class="dep-method-name">Card Payment</div>
+              <div class="dep-method-sub">USD · via Paystack</div>
             </div>
             <div class="dep-method" data-value="usdt" onclick="pickMethod(this)">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 9h7"/><path d="M12 9v7.5"/></svg>
@@ -85,15 +85,15 @@
           <select class="form-select" id="dep-plan" name="plan" onchange="onPlanChange(this)">
             <option value="" data-price="">— Choose a plan first —</option>
             {% for plan in plans %}
-            <option value="{{ plan.id }}" data-price="{{ plan.price }}" {% if plan.id == selected_plan_id %}selected{% endif %}>{{ plan.name }} – {{ plan.daily_percent|floatformat:"0" }}% daily / {{ plan.duration_days }} days (₦{{ plan.price|floatformat:"0"|intcomma }})</option>
+            <option value="{{ plan.id }}" data-price="{{ plan.price }}" {% if plan.id == selected_plan_id %}selected{% endif %}>{{ plan.name }} – {{ plan.daily_percent|floatformat:"0" }}% daily / {{ plan.duration_days }} days (${{ plan.price|floatformat:"2"|intcomma }})</option>
             {% endfor %}
           </select>
         </div>
 
         <div class="form-group">
-          <label for="dep-amount">Amount (₦)</label>
+          <label for="dep-amount">Amount (USD)</label>
           <div class="dep-amount-wrap">
-            <span class="dep-prefix">₦</span>
+            <span class="dep-prefix">$</span>
             <input class="form-input" type="number" id="dep-amount" name="amount" placeholder="Auto-filled when you select a plan" min="5000" readonly style="background:#f0f2f9;" />
           </div>
         </div>

@@ -14,7 +14,7 @@
     <thead>
       <tr>
         <th>Name</th><th>Email</th><th>Phone</th><th>Joined</th>
-        <th>Deposits</th><th>Status</th><th>Actions</th>
+        <th>Assigned balance</th><th>Deposits</th><th>Status</th><th>Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -24,6 +24,7 @@
         <td>{{ u.email }}</td>
         <td>{{ u.profile.phone|default:"—" }}</td>
         <td>{{ u.date_joined|date:"M d, Y" }}</td>
+        <td class="num">₦{{ u.profile.assigned_balance|default:0|floatformat:"2"|intcomma }}</td>
         <td class="num">₦{{ u.deposit_total|default:0|floatformat:"0"|intcomma }}</td>
         <td><span class="tx-status {% if u.is_active %}approved{% else %}inactive{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span></td>
         <td>
@@ -31,6 +32,8 @@
           <form method="post" style="display:inline">
             {% csrf_token %}
             <input type="hidden" name="pk" value="{{ u.pk }}" />
+            <input type="number" name="amount" min="0" step="0.01" value="{{ u.profile.assigned_balance|default:'0.00' }}" style="width:110px" aria-label="Assigned balance" />
+            <button class="btn-admin-sm green" name="action" value="assign_balance">Assign</button>
             <button class="btn-admin-sm {% if u.is_active %}red{% else %}green{% endif %}" name="action" value="toggle_active">
               {% if u.is_active %}Disable{% else %}Enable{% endif %}
             </button>
@@ -44,7 +47,7 @@
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="7">No users yet.</td></tr>
+      <tr><td colspan="8">No users yet.</td></tr>
       {% endfor %}
     </tbody>
   </table>

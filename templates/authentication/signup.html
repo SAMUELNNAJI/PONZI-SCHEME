@@ -101,31 +101,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
-      <div class="ref-field-wrap">
-        <label class="ref-label" for="ref_code">
-          Referral code
-          <span class="ref-optional">optional</span>
-        </label>
-        <input
-          class="auth-input ref-input{% if ref_code %} ref-locked{% endif %}"
-          type="text"
-          id="ref_code"
-          name="ref_code"
-          placeholder="e.g. PW-A1B2C3D4"
-          value="{{ ref_code }}"
-          {% if ref_code %}readonly{% endif %}
-          autocomplete="off"
-          spellcheck="false"
-        />
-        {% if ref_code %}
-        <p class="ref-hint ref-hint--filled">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="20 6 9 17 4 12"/></svg>
-          Referral code applied automatically
-        </p>
-        {% endif %}
-      </div>
-      <p class="ref-hint" style="margin:0 0 14px;">A one-time registration fee of <strong>${{ registration_fee }}</strong> is paid securely with PayPal.</p>
-      <button type="submit" class="btn-auth-submit">Continue to PayPal</button>
+      <p class="ref-hint" style="margin:0 0 14px;">Account registration is free.</p>
+      <button type="submit" class="btn-auth-submit">Create account</button>
     </form>
 
     <p class="auth-terms">

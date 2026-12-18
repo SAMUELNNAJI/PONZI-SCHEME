@@ -37,57 +37,33 @@ class WithdrawalLimitExceeded(Exception):
 # Wallet / deposit
 # ---------------------------------------------------------------------------
 def get_wallet_balance(user):
-    """Return the live wallet balance (approved deposits minus approved withdrawals)."""
+    """Return the administrator-assigned balance minus approved withdrawals."""
     from django.db.models import Sum
-    pos = Deposit.objects.filter(user=user, status='approved').aggregate(
-        total=Sum('amount')
-    )['total'] or Decimal('0')
+    try:
+        assigned = user.profile.assigned_balance or Decimal('0')
+    except Profile.DoesNotExist:
+        assigned = Decimal('0')
     neg = Withdrawal.objects.filter(user=user, status='approved').aggregate(
         total=Sum('amount')
     )['total'] or Decimal('0')
-    return pos - neg
+    balance = assigned - neg
+    return balance if balance > 0 else Decimal('0')
 
 
 def get_available_balance(user):
-    """Available balance = total daily ROI earned + referral earnings − withdrawals.
-
-    Daily ROI accrues on the *latest approved* (upgraded) plan and deposit.
-    Both pending and approved withdrawals reduce the available balance as soon
-    as a withdrawal request is made.
-    """
+    """Available balance = assigned balance minus pending/approved withdrawals."""
     from django.db.models import Sum
 
-    deposits = list(
-        Deposit.objects.filter(user=user, status='approved')
-        .select_related('plan')
-        .filter(plan__isnull=False)
-    )
-    latest = deposits[0] if deposits else None
-
-    total_roi_earned = Decimal('0')
-    if latest:
-        daily = (
-            latest.amount * Decimal(str(latest.plan.daily_percent)) / Decimal('100')
-        )
-        started_at = latest.reviewed_at or latest.created_at
-        # Count calendar days elapsed in Nigeria local time so ROI increments
-        # at midnight Lagos time, not every rolling 24 hours.
-        local_start = timezone.localtime(started_at).date()
-        local_today = timezone.localdate()
-        days_elapsed = (local_today - local_start).days
-        days = max(1, days_elapsed + 1)
-        total_roi_earned = daily * days
-
     try:
-        referral = user.profile.referral_balance or Decimal('0')
+        assigned = user.profile.assigned_balance or Decimal('0')
     except Profile.DoesNotExist:
-        referral = Decimal('0')
+        assigned = Decimal('0')
 
     withdrawn = Withdrawal.objects.filter(
         user=user, status__in=['pending', 'approved'],
     ).aggregate(t=Sum('amount'))['t'] or Decimal('0')
 
-    available = total_roi_earned + Decimal(str(referral)) - withdrawn
+    available = Decimal(str(assigned)) - withdrawn
     return available if available > 0 else Decimal('0')
 
 

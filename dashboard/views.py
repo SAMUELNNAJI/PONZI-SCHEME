@@ -59,42 +59,13 @@ def dashboard(request):
     # Ensure profile always exists (auto-create if missing)
     profile, _ = Profile.objects.get_or_create(user=user)
     approved_deposits = user.deposits.filter(status='approved')
-    total_deposit = approved_deposits.aggregate(t=Sum('amount'))['t'] or 0
+    total_deposit = profile.assigned_balance or Decimal('0')
 
-    # --- ROI & available balance ---
-    # Latest approved deposit (the upgrade) determines the active plan & Daily ROI.
-    active_deposits_list = list(
-        approved_deposits.select_related('plan').filter(plan__isnull=False)
-    )
-    latest_deposit = active_deposits_list[0] if active_deposits_list else None
-
-    # Active plan = the upgraded (latest) plan only
+    # Balances are administrator-controlled. No plan/ROI amount tops up daily.
+    active_deposits_list = []
     active_plans = Plan.objects.none()
-    if latest_deposit:
-        active_plans = Plan.objects.filter(id=latest_deposit.plan_id, is_active=True)
-
-    # Daily ROI from the upgraded plan on the upgraded amount
     daily_roi = Decimal('0')
-    if latest_deposit:
-        daily_roi = (
-            latest_deposit.amount
-            * Decimal(str(latest_deposit.plan.daily_percent))
-            / Decimal('100')
-        )
-
-    # Total ROI earned so far, accruing at the upgraded plan's daily rate.
-    # We count *calendar days elapsed* in Nigeria local time so that ROI
-    # increments at midnight Lagos time, not every 24 rolling hours.
     total_roi_earned = Decimal('0')
-    if latest_deposit:
-        started_at = latest_deposit.reviewed_at or latest_deposit.created_at
-        # Convert both timestamps to local (Nigeria) date then diff by date
-        local_start = timezone.localtime(started_at).date()
-        local_today = timezone.localdate()
-        days_elapsed = (local_today - local_start).days
-        # Day 1 = the approval day itself; each midnight adds one more day
-        days = max(1, days_elapsed + 1)
-        total_roi_earned = daily_roi * days
 
     # Referral earnings (accumulated on the profile)
     referral_balance = profile.referral_balance or 0
@@ -110,8 +81,8 @@ def dashboard(request):
         status='approved'
     ).aggregate(t=Sum('amount'))['t'] or Decimal('0')
 
-    # Available balance = total daily ROI earned + referral earnings − withdrawals
-    available_balance = total_roi_earned + Decimal(str(referral_balance)) - total_withdrawals
+    # Available balance = administrator-assigned balance − withdrawals.
+    available_balance = Decimal(str(profile.assigned_balance or 0)) - total_withdrawals
     if available_balance < 0:
         available_balance = Decimal('0')
 

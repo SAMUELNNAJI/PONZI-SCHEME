@@ -10,6 +10,7 @@ from django.utils import timezone
 from datetime import timedelta
 
 from dashboard.models import Deposit, Plan, Withdrawal
+from authentication.models import Profile
 from dashboard.services import (
     build_paystack_callback_url,
     build_paystack_webhook_url,
@@ -19,44 +20,33 @@ from dashboard.services import (
 
 
 class AvailableBalanceTests(TestCase):
-    """Available balance = total daily ROI earned + referral earnings − withdrawals."""
+    """Available balance is administrator-assigned balance minus withdrawals."""
 
     def setUp(self):
         self.user = User.objects.create_user('tester', 't@t.com', 'x12345678')
+        Profile.objects.create(user=self.user)
         self.plan = Plan.objects.create(
             name='Basic', price=Decimal('10000'), daily_percent=Decimal('3'),
             duration_days=30,
         )
 
-    def test_deposit_earns_roi_from_approved_deposit(self):
-        dep = Deposit.objects.create(
-            user=self.user, plan=self.plan, amount=Decimal('10000'),
-            status='approved',
-        )
-        dep.reviewed_at = timezone.now() - timedelta(days=2)
-        dep.save(update_fields=['reviewed_at'])
-
-        # 10,000 @ 3% = 300/day × 2 days (reviewed 2 days ago) = 600
+    def test_assigned_balance_does_not_accrue_daily(self):
+        self.user.profile.assigned_balance = Decimal('10000')
+        self.user.profile.save(update_fields=['assigned_balance'])
         bal = get_available_balance(self.user)
-        self.assertGreaterEqual(bal, Decimal('600'))
-        self.assertLessEqual(bal, Decimal('900'))
+        self.assertEqual(bal, Decimal('10000'))
 
     def test_pending_withdrawal_reduces_balance(self):
-        Deposit.objects.create(
-            user=self.user, plan=self.plan, amount=Decimal('10000'),
-            status='approved', reviewed_at=timezone.now() - timedelta(days=1),
-        )
+        self.user.profile.assigned_balance = Decimal('10000')
+        self.user.profile.save(update_fields=['assigned_balance'])
         Withdrawal.objects.create(user=self.user, amount=Decimal('500'))
 
-        bal = get_available_balance(self.user)  # 300 − 500 → clamped to 0
-        self.assertGreaterEqual(bal, Decimal('0'))
-        self.assertLessEqual(bal, Decimal('300'))
+        bal = get_available_balance(self.user)
+        self.assertEqual(bal, Decimal('9500'))
 
     def test_withdrawal_cannot_exceed_available_balance(self):
-        Deposit.objects.create(
-            user=self.user, plan=self.plan, amount=Decimal('10000'),
-            status='approved', reviewed_at=timezone.now(),
-        )
+        self.user.profile.assigned_balance = Decimal('10000')
+        self.user.profile.save(update_fields=['assigned_balance'])
         client = Client()
         client.force_login(self.user)
         resp = client.post('/withdraw.html', {
@@ -68,10 +58,11 @@ class AvailableBalanceTests(TestCase):
 
 
 class DashboardUpgradeTests(TestCase):
-    """After upgrading, dashboard shows only the upgraded plan + its daily ROI."""
+    """Dashboard balance is controlled by the administrator."""
 
     def setUp(self):
         self.user = User.objects.create_user('tester2', 't2@t.com', 'x12345678')
+        Profile.objects.create(user=self.user)
         self.basic = Plan.objects.create(
             name='Basic', price=Decimal('10000'), daily_percent=Decimal('3'),
             duration_days=30,
@@ -81,40 +72,23 @@ class DashboardUpgradeTests(TestCase):
             duration_days=30,
         )
 
-    def test_dashboard_uses_upgraded_plan_only(self):
-        Deposit.objects.create(
-            user=self.user, plan=self.basic, amount=Decimal('10000'),
-            status='approved', reviewed_at=timezone.now() - timedelta(days=3),
-        )
-        Deposit.objects.create(
-            user=self.user, plan=self.premium, amount=Decimal('50000'),
-            status='approved', reviewed_at=timezone.now() - timedelta(days=1),
-        )
-
+    def test_dashboard_uses_assigned_balance_without_daily_roi(self):
+        self.user.profile.assigned_balance = Decimal('50000')
+        self.user.profile.save(update_fields=['assigned_balance'])
         client = Client()
         client.force_login(self.user)
         resp = client.get('/dashboard.html')
         self.assertEqual(resp.status_code, 200)
-        html = resp.content.decode()
-
-        # Upgraded plan is shown in "Active investments"
-        self.assertIn('Premium', html)
-        # Daily ROI stat comes from the upgraded plan: 50,000 @ 5% = 2,500
-        self.assertIn('2,500.00', html)
+        self.assertContains(resp, '50,000.00')
 
     def test_dashboard_passes_available_balance(self):
-        Deposit.objects.create(
-            user=self.user, plan=self.premium, amount=Decimal('50000'),
-            status='approved',
-        )
+        self.user.profile.assigned_balance = Decimal('50000')
+        self.user.profile.save(update_fields=['assigned_balance'])
         client = Client()
         client.force_login(self.user)
         resp = client.get('/dashboard.html')
         self.assertEqual(resp.status_code, 200)
-        html = resp.content.decode()
-        # 50,000 @ 5% × min 1 day = 2,500 available balance.
-        # The template applies intcomma, so it renders as 2,500.00.
-        self.assertContains(resp, '2,500.00')
+        self.assertContains(resp, '50,000.00')
 
     def test_withdraw_page_renders_with_balance(self):
         client = Client()

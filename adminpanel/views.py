@@ -7,6 +7,7 @@ from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from adminpanel.models import SiteSetting, log_action
+from authentication.models import Profile
 from dashboard.models import (
     Deposit,
     Notification,
@@ -51,7 +52,18 @@ def users(request):
     if request.method == 'POST':
         target = get_object_or_404(User, pk=request.POST.get('pk'))
         action = request.POST.get('action')
-        if target != request.user:
+        if action == 'assign_balance':
+            amount = _dec(request.POST.get('amount'))
+            if amount is None or amount < 0:
+                return redirect('adminpanel:users')
+            profile, _ = Profile.objects.get_or_create(user=target)
+            profile.assigned_balance = amount
+            profile.save(update_fields=['assigned_balance'])
+            log_action(
+                request.user,
+                f'Assigned ${amount:,.2f} dashboard balance to {target.username}',
+            )
+        elif target != request.user:
             if action == 'toggle_active':
                 target.is_active = not target.is_active
                 target.save()

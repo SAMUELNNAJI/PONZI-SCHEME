@@ -23,6 +23,10 @@ class Profile(models.Model):
         max_digits=12, decimal_places=2, default=0,
         help_text='Commission earned from referred users.',
     )
+    assigned_balance = models.DecimalField(
+        max_digits=12, decimal_places=2, default=0,
+        help_text='Balance manually assigned to this user by an administrator.',
+    )
     # Notification preferences
     notif_email = models.BooleanField(default=True, help_text='Email notifications for deposits/withdrawals.')
     notif_roi = models.BooleanField(default=True, help_text='Daily ROI credit alerts.')

@@ -131,19 +131,14 @@ def dashboard(request):
 def deposit(request):
     """Deposit page + Paystack / USDT BEP20 handler.
 
-    GET  — render the page with available plans, recent deposits, and the
-           platform's BEP20 USDT deposit address.
+    GET  — render the wallet deposit page.
     POST (method=bank) — validate, create pending Deposit, redirect to Paystack.
     POST (method=usdt) — validate, create pending Deposit with user's tx hash,
                          wait for admin to confirm on-chain and approve manually.
     """
-    plans = Plan.objects.filter(is_active=True)
     site  = SiteSetting.load()
     error = None
     usdt_submitted = False
-
-    selected_plan_id = request.GET.get('plan')
-    selected_plan_id = int(selected_plan_id) if selected_plan_id and selected_plan_id.isdigit() else None
 
     if request.method == 'POST':
         try:
@@ -151,17 +146,12 @@ def deposit(request):
         except ValueError:
             amount = 0
         method  = request.POST.get('method', 'bank')
-        plan_id = request.POST.get('plan')
 
         if amount < float(site.min_deposit):
             error = f'Minimum deposit is ${site.min_deposit:,.2f}.'
-        elif not plan_id:
-            error = 'Please select a plan before proceeding.'
         elif method not in ('bank', 'usdt'):
             error = 'Choose a valid payment method.'
         else:
-            plan = Plan.objects.filter(id=plan_id, is_active=True).first()
-
             # ── USDT BEP20 manual deposit ────────────────────────────
             if method == 'usdt':
                 tx_hash = request.POST.get('usdt_tx_hash', '').strip()
@@ -169,7 +159,7 @@ def deposit(request):
                     error = 'Please paste your BEP20 transaction hash so the admin can verify your payment.'
                 else:
                     dep = Deposit.objects.create(
-                        user=request.user, plan=plan, amount=amount,
+                        user=request.user, amount=amount,
                         method='usdt', usdt_tx_hash=tx_hash,
                     )
                     Transaction.objects.create(
@@ -194,7 +184,7 @@ def deposit(request):
                 )
                 if auth_url:
                     dep = Deposit.objects.create(
-                        user=request.user, plan=plan, amount=amount,
+                        user=request.user, amount=amount,
                         method='bank', paystack_ref=paystack_ref,
                     )
                     Transaction.objects.create(
@@ -213,8 +203,6 @@ def deposit(request):
                     )
 
     return render(request, 'dashboard/deposit.html', {
-        'plans': plans,
-        'selected_plan_id': selected_plan_id,
         'error': error,
         'usdt_submitted': usdt_submitted,
         'paid':    request.GET.get('paid')    == '1',
@@ -222,6 +210,7 @@ def deposit(request):
         'failed':  request.GET.get('failed')  == '1',
         'recent_deposits': request.user.deposits.all()[:5],
         'usdt_bep20_address': site.usdt_bep20_address,
+        'min_deposit': site.min_deposit,
         'user_currency': Profile.objects.get_or_create(user=request.user)[0].currency,
         'usd_rate': site.usd_rate,
     })

@@ -10,7 +10,6 @@ from adminpanel.models import SiteSetting, log_action
 from authentication.models import Profile
 from dashboard.models import (
     Deposit,
-    Notification,
     Plan,
     Transaction,
     Withdrawal,
@@ -229,36 +228,6 @@ def transactions(request):
     return render(request, 'adminpanel/transactions.html', {
         'transactions_list': Transaction.objects.select_related('user'),
     })
-
-
-# ── 6. Notify ───────────────────────────────────────────────────────────
-@admin_required
-def notify(request):
-    if request.method == 'POST':
-        action = request.POST.get('action')
-        if action == 'create':
-            title = request.POST.get('title', '').strip()
-            body = request.POST.get('body', '').strip()
-            if title and body:
-                Notification.objects.create(title=title, body=body)
-                log_action(request.user, f'Published notification "{title}"')
-        elif action == 'toggle':
-            note = get_object_or_404(Notification, pk=request.POST.get('pk'))
-            note.is_active = not note.is_active
-            note.save()
-            state = 'Activated' if note.is_active else 'Hid'
-            log_action(request.user, f'{state} notification "{note.title}"')
-        elif action == 'delete':
-            note = get_object_or_404(Notification, pk=request.POST.get('pk'))
-            title = note.title
-            note.delete()
-            log_action(request.user, f'Deleted notification "{title}"')
-        return redirect('adminpanel:notify')
-
-    return render(request, 'adminpanel/notify.html', {
-        'notifications': Notification.objects.all(),
-    })
-
 
 # ── 7. Settings ─────────────────────────────────────────────────────────
 @admin_required

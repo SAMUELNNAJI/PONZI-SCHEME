@@ -103,17 +103,13 @@ class DashboardUpgradeTests(TestCase):
         resp = client.get('/plans.html')
         self.assertRedirects(resp, '/dashboard.html', fetch_redirect_response=False)
 
-    def test_deposit_page_preselects_plan(self):
+    def test_deposit_page_is_wallet_funding(self):
         client = Client()
         client.force_login(self.user)
-        resp = client.get(f'/deposit.html?plan={self.premium.id}')
+        resp = client.get('/deposit.html')
         self.assertEqual(resp.status_code, 200)
         html = resp.content.decode()
-        # The chosen plan's <option> must be marked selected
-        self.assertRegex(
-            html,
-            r'<option value="%s"[^>]*selected' % self.premium.id,
-        )
+        self.assertNotIn('Select plan', html)
 
 
 @override_settings(

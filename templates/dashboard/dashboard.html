@@ -197,7 +197,7 @@
           <div class="active-plan-info">
             <div class="active-plan-name">
               {% if tx.tx_type == 'deposit' %}
-                Deposit{% if tx.deposit.plan %} — {{ tx.deposit.plan.name }}{% endif %}
+                Wallet deposit
               {% elif tx.tx_type == 'withdrawal' %}
                 Withdrawal
               {% else %}

@@ -42,14 +42,8 @@ def privacy(request):
 
 @login_required
 def plans(request):
-    """All investment plans, rendered from the database."""
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-    site = SiteSetting.load()
-    return render(request, 'dashboard/plans.html', {
-        'plans': Plan.objects.filter(is_active=True),
-        'user_currency': profile.currency,
-        'usd_rate': site.usd_rate,
-    })
+    """Investment plans are not part of the wallet platform."""
+    return redirect('dashboard:dashboard_page')
 
 
 @login_required
@@ -439,42 +433,8 @@ def history(request):
 
 @login_required
 def referrals(request):
-    """Referrals page with real stats."""
-    from django.db.models import Sum, Count, Q
-    profile, _ = Profile.objects.get_or_create(user=request.user)
-
-    # Annotate each referred profile with whether they have an approved deposit
-    referred_profiles = Profile.objects.filter(
-        referred_by=request.user
-    ).select_related('user').annotate(
-        has_active=Count(
-            'user__deposits',
-            filter=Q(user__deposits__status='approved'),
-            distinct=True
-        )
-    )
-
-    total_referrals = referred_profiles.count()
-    active_referrals = referred_profiles.filter(has_active__gt=0).count()
-
-    total_earnings = profile.referral_balance or 0
-
-    # Build referral link from the live request — always correct on any domain
-    referral_link = request.build_absolute_uri(
-        f'/signup.html?ref={profile.referral_code}'
-    )
-
-    site = SiteSetting.load()
-    return render(request, 'dashboard/referrals.html', {
-        'profile': profile,
-        'referred_profiles': referred_profiles,
-        'total_referrals': total_referrals,
-        'active_referrals': active_referrals,
-        'total_earnings': total_earnings,
-        'referral_link': referral_link,
-        'user_currency': profile.currency,
-        'usd_rate': site.usd_rate,
-    })
+    """Referrals are not part of the wallet platform."""
+    return redirect('dashboard:dashboard_page')
 
 
 @login_required

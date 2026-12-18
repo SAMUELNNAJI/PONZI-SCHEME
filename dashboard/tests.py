@@ -97,13 +97,11 @@ class DashboardUpgradeTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, 'Available balance')
 
-    def test_plans_page_renders(self):
+    def test_plans_page_redirects_from_wallet(self):
         client = Client()
         client.force_login(self.user)
         resp = client.get('/plans.html')
-        self.assertEqual(resp.status_code, 200)
-        # Both plan cards must link to deposit with the plan pre-selected
-        self.assertContains(resp, 'deposit.html?plan=')
+        self.assertRedirects(resp, '/dashboard.html', fetch_redirect_response=False)
 
     def test_deposit_page_preselects_plan(self):
         client = Client()
